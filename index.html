@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="am" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DrillVault — Drill Music & Beat Collection</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Noto Sans Ethiopic', 'Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in { animation: fadeUp 0.22s ease-out forwards; }
+    @keyframes barBounce {
+      0%, 100% { height: 22%; }
+      50% { height: 95%; }
+    }
+    .eq-bar { height: 22%; border-radius: 9999px; transition: height 0.15s ease; }
+    .playing .eq-bar { animation: barBounce 0.55s ease-in-out infinite; }
+    .playing .eq-bar:nth-child(2) { animation-delay: 0.12s; animation-duration: 0.45s; }
+    .playing .eq-bar:nth-child(3) { animation-delay: 0.24s; animation-duration: 0.62s; }
+    .playing .eq-bar:nth-child(4) { animation-delay: 0.08s; animation-duration: 0.5s; }
+    .playing .eq-bar:nth-child(5) { animation-delay: 0.18s; animation-duration: 0.58s; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.3); border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen flex flex-col pb-28 selection:bg-rose-500/30">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-zinc-800/90 bg-zinc-950/90 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-600 via-red-600 to-amber-500 flex items-center justify-center shadow-lg shadow-rose-950/50 shrink-0">
+          <i data-lucide="disc-3" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-lg tracking-tight truncate">DrillVault</span>
+            <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-500/15 text-rose-400 border border-rose-500/30">808 Engine</span>
+          </div>
+          <p data-i18n="tagline" class="text-[11px] text-zinc-400 truncate hidden sm:block">የDrill ሙዚቃ እና ቢት ስብስብ — ያለ ኢንተርኔት የሚጫወት</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="lang-toggle" type="button" class="px-2.5 py-1.5 rounded-xl border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-xs font-bold text-rose-400 transition-colors">
+          EN
+        </button>
+        <button id="open-add-btn" type="button" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-sm transition-all active:scale-[0.98]">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span data-i18n="addBtn">ሙዚቃ ጨምር</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 flex flex-col gap-5">
+    <!-- Hero Banner -->
+    <div class="rounded-2xl border border-rose-500/20 bg-gradient-to-br from-rose-950/60 via-zinc-900 to-zinc-950 p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
+      <div class="max-w-2xl">
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-[11px] font-bold uppercase tracking-wider mb-3">
+          <i data-lucide="flame" class="w-3.5 h-3.5"></i>
+          <span data-i18n="heroBadge">UK • NY • Chicago • Afro Drill</span>
+        </div>
+        <h1 data-i18n="heroTitle" class="text-xl sm:text-2xl font-extrabold tracking-tight">የDrill ሙዚቃ እና 808 ቢት ስብስብ</h1>
+        <p data-i18n="heroDesc" class="text-xs sm:text-sm text-zinc-300 mt-1.5 leading-relaxed">
+          ማንኛውንም ትራክ ይጫኑና **በWeb Audio API** የተሰራ እውነተኛ የDrill ቢት (Sliding 808 Bass፣ Triplet Hi-Hats፣ Dark Piano) ወዲያውኑ ያዳምጡ—ወይም የራስዎን MP3/WAV ሙዚቃዎች እና YouTube ሊንኮች ይጨምሩ!
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3 shrink-0">
+        <div class="px-4 py-2.5 rounded-xl bg-zinc-950/80 border border-zinc-800">
+          <div class="text-[10px] uppercase tracking-wider text-zinc-400">BPM</div>
+          <div id="hero-bpm-val" class="text-xl font-extrabold text-rose-400">142</div>
+        </div>
+        <button id="hero-play-btn" type="button" class="px-5 py-3 rounded-xl bg-gradient-to-r from-rose-600 to-amber-500 hover:from-rose-500 hover:to-amber-400 text-white text-sm font-bold flex items-center gap-2 shadow-lg shadow-rose-950/40 transition-all active:scale-[0.98]">
+          <i data-lucide="play" class="w-4 h-4 fill-white"></i>
+          <span data-i18n="playFirst">አሁን አጫውት</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Search, Filter & Beat Controls -->
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1">
+        <div class="relative flex-1 max-w-sm">
+          <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="search-input" type="text" placeholder="ትራክ ወይም ስታይል ይፈልጉ..." class="w-full pl-9 pr-4 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/50" />
+        </div>
+        <div class="flex flex-wrap gap-1.5" id="filter-bar">
+          <button data-filter="All" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-600 text-white">All / ሁሉም</button>
+          <button data-filter="Ethio Drill" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800 hover:border-emerald-500/40">Ethio Drill 🇪🇹</button>
+          <button data-filter="UK Drill" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800 hover:border-rose-500/40">UK Drill</button>
+          <button data-filter="NY Drill" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800 hover:border-rose-500/40">NY Drill</button>
+          <button data-filter="Chicago Drill" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800 hover:border-rose-500/40">Chicago</button>
+          <button data-filter="Afro Drill" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800 hover:border-rose-500/40">Afro Drill</button>
+          <button data-filter="Favorites" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800 hover:border-amber-500/40" data-i18n="filterFav">ተወዳጆች</button>
+        </div>
+      </div>
+
+      <!-- Bass Boost Toggle -->
+      <button id="bass-boost-btn" type="button" class="px-3.5 py-2 rounded-xl border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-xs font-bold flex items-center gap-2 transition-colors self-start lg:self-auto">
+        <i data-lucide="volume-2" class="w-4 h-4 text-zinc-400"></i>
+        <span data-i18n="bassBoost">808 Bass Boost: OFF</span>
+      </button>
+    </div>
+
+    <!-- Track Grid -->
+    <div id="track-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+  </main>
+
+  <!-- Sticky Bottom Audio Player -->
+  <div id="player-bar" class="fixed bottom-0 inset-x-0 z-40 border-t border-zinc-800 bg-zinc-950/95 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <!-- Track Info + Visualizer -->
+      <div class="flex items-center gap-3 w-full sm:w-auto min-w-0">
+        <div id="eq-visual" class="w-10 h-10 rounded-xl bg-zinc-900 border border-zinc-800 flex items-end justify-center gap-1 p-2 shrink-0">
+          <span class="eq-bar w-1 bg-rose-500"></span>
+          <span class="eq-bar w-1 bg-amber-400"></span>
+          <span class="eq-bar w-1 bg-rose-500"></span>
+          <span class="eq-bar w-1 bg-emerald-400"></span>
+          <span class="eq-bar w-1 bg-rose-400"></span>
+        </div>
+        <div class="min-w-0">
+          <div id="now-title" class="font-bold text-sm truncate">Select a Drill Track</div>
+          <div id="now-meta" class="text-[11px] text-zinc-400 truncate">—</div>
+        </div>
+      </div>
+
+      <!-- Playback Controls -->
+      <div class="flex items-center gap-3">
+        <button id="prev-btn" type="button" class="p-2 rounded-full hover:bg-zinc-800 text-zinc-300 transition-colors" aria-label="Previous">
+          <i data-lucide="skip-back" class="w-4 h-4"></i>
+        </button>
+        <button id="play-pause-btn" type="button" class="w-11 h-11 rounded-full bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center shadow-lg shadow-rose-950/50 transition-all active:scale-95" aria-label="Play or Pause">
+          <i id="play-pause-icon" data-lucide="play" class="w-5 h-5 fill-white ml-0.5"></i>
+        </button>
+        <button id="next-btn" type="button" class="p-2 rounded-full hover:bg-zinc-800 text-zinc-300 transition-colors" aria-label="Next">
+          <i data-lucide="skip-forward" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- BPM & Volume -->
+      <div class="hidden md:flex items-center gap-4">
+        <div class="flex items-center gap-2 text-xs">
+          <span class="text-zinc-400 font-medium">BPM</span>
+          <input id="bpm-slider" type="range" min="125" max="155" value="142" class="w-20 accent-rose-500 cursor-pointer" />
+          <span id="bpm-label" class="w-7 text-right font-bold text-rose-400">142</span>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <i data-lucide="volume-2" class="w-4 h-4 text-zinc-400"></i>
+          <input id="vol-slider" type="range" min="0" max="100" value="80" class="w-20 accent-rose-500 cursor-pointer" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Track Modal -->
+  <div id="add-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl bg-zinc-900 border border-zinc-800 shadow-2xl overflow-hidden animate-in">
+      <div class="px-5 py-4 border-b border-zinc-800 flex items-center justify-between">
+        <h2 data-i18n="modalTitle" class="font-bold text-base">የራስዎን Drill ትራክ ይጨምሩ</h2>
+        <button id="close-add-btn" type="button" class="p-1.5 rounded-lg hover:bg-zinc-800 text-zinc-400">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="add-form" class="p-5 space-y-4">
+        <div>
+          <label data-i18n="labelTitle" class="block text-xs font-medium text-zinc-300 mb-1" for="add-title">የትራኩ ስም</label>
+          <input id="add-title" type="text" required placeholder="ለምሳሌ፡ Addis Midnight 808" class="w-full px-3.5 py-2 rounded-xl bg-zinc-950 border border-zinc-700 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label data-i18n="labelArtist" class="block text-xs font-medium text-zinc-300 mb-1" for="add-artist">አርቲስት / ፕሮዲዩሰር</label>
+            <input id="add-artist" type="text" placeholder="Your Name" class="w-full px-3.5 py-2 rounded-xl bg-zinc-950 border border-zinc-700 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
+          </div>
+          <div>
+            <label data-i18n="labelStyle" class="block text-xs font-medium text-zinc-300 mb-1" for="add-style">ስታይል</label>
+            <select id="add-style" class="w-full px-3.5 py-2 rounded-xl bg-zinc-950 border border-zinc-700 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/60">
+              <option value="Ethio Drill">Ethio Drill 🇪🇹</option>
+              <option value="UK Drill">UK Drill</option>
+              <option value="NY Drill">NY Drill</option>
+              <option value="Chicago Drill">Chicago Drill</option>
+              <option value="Afro Drill">Afro Drill</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label data-i18n="labelAudio" class="block text-xs font-medium text-zinc-300 mb-1" for="add-file">MP3 / WAV ፋይል (አማራጭ)</label>
+          <input id="add-file" type="file" accept="audio/*" class="w-full text-xs text-zinc-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-rose-600 file:text-white hover:file:bg-rose-500 cursor-pointer bg-zinc-950 border border-zinc-700 rounded-xl p-1.5" />
+          <p data-i18n="fileHint" class="text-[11px] text-zinc-400 mt-1">ፋይል ካልመረጡ በራስ-ሰር የDrill 808 ቢት ይፈጠርለታል።</p>
+        </div>
+        <div>
+          <label data-i18n="labelUrl" class="block text-xs font-medium text-zinc-300 mb-1" for="add-url">YouTube / Spotify ሊንክ (አማራጭ)</label>
+          <input id="add-url" type="url" placeholder="https://www.youtube.com/watch?v=..." class="w-full px-3.5 py-2 rounded-xl bg-zinc-950 border border-zinc-700 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/60" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="cancel-add-btn" data-i18n="cancelBtn" type="button" class="px-4 py-2 rounded-xl border border-zinc-700 text-sm font-medium hover:bg-zinc-800">ይቅር</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold">
+            <span data-i18n="saveBtn">ጨምር</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Hidden HTML5 Audio for user-uploaded MP3s -->
+  <audio id="local-audio"></audio>
+
+  <!-- YouTube Player Modal -->
+  <div id="yt-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/90 backdrop-blur-sm">
+    <div class="w-full max-w-3xl rounded-2xl bg-zinc-900 border border-zinc-800 shadow-2xl overflow-hidden animate-in">
+      <div class="px-4 py-3 border-b border-zinc-800 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h3 id="yt-modal-title" class="font-bold text-sm sm:text-base truncate text-white"></h3>
+          <p id="yt-modal-meta" class="text-[11px] text-rose-400 truncate"></p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="yt-modal-ext" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-semibold flex items-center gap-1.5">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            YouTube
+          </a>
+          <button id="close-yt-btn" type="button" class="p-1.5 rounded-lg hover:bg-zinc-800 text-zinc-400">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+      <div class="aspect-video bg-black">
+        <iframe id="yt-iframe" class="w-full h-full" src="" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      </div>
+      <div class="px-4 py-2 bg-zinc-950 border-t border-zinc-800 text-[11px] text-zinc-400 flex items-center justify-between gap-2">
+        <span>በpreview ውስጥ YouTube ስህተት ካሳየ፣ ድህረ ገጹን በGitHub Pages ላይ ሲለቁት በቀጥታ ይጫወታል።</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast-container" class="fixed top-20 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'drillvault_prefs_v1';
+
+      const I18N = {
+        am: {
+          tagline: 'የDrill ሙዚቃ እና ቢት ስብስብ — ያለ ኢንተርኔት የሚጫወት',
+          addBtn: 'ሙዚቃ ጨምር',
+          heroBadge: '🇪🇹 Ethio Drill • UK • NY • Chicago • Afro',
+          heroTitle: 'የDrill ሙዚቃ እና 808 ቢት ስብስብ',
+          heroDesc: 'ማንኛውንም ትራክ ይጫኑና በWeb Audio API የተሰራ እውነተኛ የDrill ቢት (Sliding 808 Bass፣ Triplet Hi-Hats፣ Dark Piano) ወዲያውኑ ያዳምጡ—ወይም የራስዎን MP3/WAV ሙዚቃዎች እና YouTube ሊንኮች ይጨምሩ!',
+          playFirst: 'አሁን አጫውት',
+          searchPlaceholder: 'ትራክ ወይም ስታይል ይፈልጉ...',
+          filterFav: 'ተወዳጆች',
+          bassBoostOn: '808 Bass Boost: ON',
+          bassBoostOff: '808 Bass Boost: OFF',
+          play: 'አጫውት',
+          playing: 'እየተጫወተ ነው',
+          openLink: 'ሊንክ ክፈት',
+          modalTitle: 'የራስዎን Drill ትራክ ይጨምሩ',
+          labelTitle: 'የትራኩ ስም',
+          labelArtist: 'አርቲስት / ፕሮዲዩሰር',
+          labelStyle: 'ስታይል',
+          labelAudio: 'MP3 / WAV ፋይል (አማራጭ)',
+          fileHint: 'ፋይል ካልመረጡ በራስ-ሰር የDrill 808 ቢት ይፈጠርለታል።',
+          labelUrl: 'YouTube / Spotify ሊንክ (አማራጭ)',
+          cancelBtn: 'ይቅር',
+          saveBtn: 'ጨምር',
+          toastAdded: 'አዲስ Drill ትራክ ተጨምሯል!'
+        },
+        en: {
+          tagline: 'Offline-ready Drill music & 808 beat collection',
+          addBtn: 'Add Track',
+          heroBadge: '🇪🇹 Ethio Drill • UK • NY • Chicago • Afro',
+          heroTitle: 'Drill Music & 808 Beat Collection',
+          heroDesc: 'Click any track to play a real synthesized Drill beat (sliding 808 bass, triplet hi-hats, dark piano chords) via Web Audio API — or import your own MP3/WAV tracks and YouTube links!',
+          playFirst: 'Play Now',
+          searchPlaceholder: 'Search tracks or subgenres...',
+          filterFav: 'Favorites',
+          bassBoostOn: '808 Bass Boost: ON',
+          bassBoostOff: '808 Bass Boost: OFF',
+          play: 'Play',
+          playing: 'Playing',
+          openLink: 'Open Link',
+          modalTitle: 'Add Your Own Drill Track',
+          labelTitle: 'Track Title',
+          labelArtist: 'Artist / Producer',
+          labelStyle: 'Subgenre',
+          labelAudio: 'MP3 / WAV File (optional)',
+          fileHint: 'If no file is chosen, a custom 808 Drill beat pattern is generated.',
+          labelUrl: 'YouTube / Spotify Link (optional)',
+          cancelBtn: 'Cancel',
+          saveBtn: 'Add Track',
+          toastAdded: 'New Drill track added!'
+        }
+      };
+
+      // Original built-in Drill beats (zero copyright issues, real playable Web Audio synthesis!)
+      const DEFAULT_TRACKS = [
+        // --- Verified Ethiopian Drill Hits ---
+        {
+          id: 'et1', ytId: 'MNEmBgMjFN4', title: 'GUNSHOT [4 ena 9]', artist: 'Saint Mosses x Young CJ', style: 'Ethio Drill', bpm: 142, key: 'D minor',
+          gradient: 'from-emerald-600/35 via-amber-950/30 to-rose-950/40', accent: 'text-emerald-300',
+          externalUrl: 'https://www.youtube.com/watch?v=MNEmBgMjFN4',
+          bassNotes: [73.42, 73.42, 87.31, 65.41], chordNotes: [293.66, 349.23, 440.0], hatPattern: [1,0,1,1,0,1,1,0,1,1,0,1,1,0,1,1]
+        },
+        {
+          id: 'et2', ytId: 's2hsKrYHEYU', title: 'GLOCK 19', artist: 'Lij Abe', style: 'Ethio Drill', bpm: 144, key: 'C minor',
+          gradient: 'from-rose-600/35 via-zinc-900 to-emerald-950/30', accent: 'text-amber-300',
+          externalUrl: 'https://www.youtube.com/watch?v=s2hsKrYHEYU',
+          bassNotes: [65.41, 65.41, 77.78, 73.42], chordNotes: [261.63, 311.13, 392.0], hatPattern: [1,0,1,1,1,0,1,0,1,0,1,1,0,1,0,1]
+        },
+        {
+          id: 'et3', ytId: 'aTF4j_7xpeA', title: 'SPARTAN', artist: 'Saint Mosses x Young CJ x Lil PPCS x Botla DP', style: 'Ethio Drill', bpm: 143, key: 'F minor',
+          gradient: 'from-amber-600/35 via-zinc-900 to-rose-950/40', accent: 'text-amber-300',
+          externalUrl: 'https://www.youtube.com/watch?v=aTF4j_7xpeA',
+          bassNotes: [87.31, 87.31, 103.83, 82.41], chordNotes: [349.23, 415.30, 523.25], hatPattern: [1,1,0,1,0,1,1,0,1,0,1,1,0,1,1,0]
+        },
+        {
+          id: 'et4', ytId: 'miAENmjOq5c', title: 'HELM AYCHE MATA [4 ena 9]', artist: 'Saint Mosses x Young CJ', style: 'Ethio Drill', bpm: 141, key: 'E minor',
+          gradient: 'from-emerald-600/35 via-zinc-900 to-amber-950/30', accent: 'text-emerald-300',
+          externalUrl: 'https://www.youtube.com/watch?v=miAENmjOq5c',
+          bassNotes: [82.41, 82.41, 98.00, 73.42], chordNotes: [329.63, 392.00, 493.88], hatPattern: [1,0,1,1,0,1,0,1,1,0,1,1,0,1,0,1]
+        },
+        {
+          id: 'et5', title: 'ICON', artist: 'Saint Mosses x Young CJ x Lil PPCS x Young Sura', style: 'Ethio Drill', bpm: 145, key: 'G minor',
+          gradient: 'from-rose-600/35 via-amber-950/20 to-zinc-950', accent: 'text-rose-300',
+          externalUrl: 'https://www.youtube.com/results?search_query=Saint+Mosses+Young+CJ+ICON+Ethiopian+Drill',
+          bassNotes: [49.00, 49.00, 58.27, 55.00], chordNotes: [196.00, 233.08, 293.66], hatPattern: [1,0,1,1,0,1,1,0,1,0,1,1,0,1,1,0]
+        },
+        {
+          id: 'et6', ytId: 'SQSyicDnt2o', title: 'Seriyet (ስርየት)', artist: 'Lij Abe', style: 'Ethio Drill', bpm: 138, key: 'A minor',
+          gradient: 'from-teal-600/35 via-zinc-900 to-emerald-950/30', accent: 'text-teal-300',
+          externalUrl: 'https://www.youtube.com/watch?v=SQSyicDnt2o',
+          bassNotes: [55.00, 55.00, 65.41, 61.74], chordNotes: [220.00, 261.63, 329.63], hatPattern: [1,1,0,1,0,1,1,0,1,0,1,0,1,1,0,1]
+        },
+        {
+          id: 'et7', ytId: 'zidHIyykBcs', title: 'Metan (መጣን)', artist: 'Bura Bull', style: 'Ethio Drill', bpm: 140, key: 'D minor',
+          gradient: 'from-amber-600/35 via-zinc-900 to-emerald-950/30', accent: 'text-amber-300',
+          externalUrl: 'https://www.youtube.com/watch?v=zidHIyykBcs',
+          bassNotes: [73.42, 73.42, 87.31, 65.41], chordNotes: [293.66, 349.23, 440.0], hatPattern: [1,0,1,0,1,1,0,1,1,0,1,0,1,1,0,1]
+        },
+        {
+          id: 'et8', ytId: 'v1SCD0oAqCw', title: 'Keruku Yayunal', artist: 'M Smoke x YNTN x Yoalive Beatz', style: 'Ethio Drill', bpm: 142, key: 'C# minor',
+          gradient: 'from-purple-600/35 via-zinc-900 to-rose-950/30', accent: 'text-purple-300',
+          externalUrl: 'https://www.youtube.com/watch?v=v1SCD0oAqCw',
+          bassNotes: [69.30, 69.30, 82.41, 77.78], chordNotes: [277.18, 329.63, 415.30], hatPattern: [1,0,1,1,0,1,1,0,1,0,1,1,0,1,0,1]
+        },
+        {
+          id: 'et9', ytId: '9g1aoA-FBJY', title: 'Etiw Siwebera (እጢዉ ሲወበራ)', artist: 'Kida 4K x Adam Rasta', style: 'Ethio Drill', bpm: 141, key: 'B minor',
+          gradient: 'from-emerald-600/35 via-zinc-900 to-cyan-950/30', accent: 'text-emerald-300',
+          externalUrl: 'https://www.youtube.com/watch?v=9g1aoA-FBJY',
+          bassNotes: [61.74, 61.74, 73.42, 65.41], chordNotes: [246.94, 293.66, 369.99], hatPattern: [1,1,0,1,1,0,1,0,1,1,0,1,1,0,1,0]
+        },
+        {
+          id: 'et10', ytId: 'c_MqT4wz1HA', title: 'Risky', artist: 'Limber Crip', style: 'Ethio Drill', bpm: 144, key: 'F# minor',
+          gradient: 'from-red-600/35 via-zinc-900 to-zinc-950', accent: 'text-red-300',
+          externalUrl: 'https://www.youtube.com/watch?v=c_MqT4wz1HA',
+          bassNotes: [46.25, 46.25, 55.00, 51.91], chordNotes: [185.00, 220.00, 277.18], hatPattern: [1,0,1,1,1,0,1,1,0,1,0,1,1,0,1,0]
+        },
+        {
+          id: 'et11', title: "Mop 'em", artist: 'Lij Abe', style: 'Ethio Drill', bpm: 143, key: 'C minor',
+          gradient: 'from-rose-600/35 via-zinc-900 to-amber-950/20', accent: 'text-rose-300',
+          externalUrl: 'https://www.youtube.com/results?search_query=Lij+Abe+Mop+em',
+          bassNotes: [65.41, 65.41, 77.78, 73.42], chordNotes: [261.63, 311.13, 392.0], hatPattern: [1,0,1,1,0,1,1,0,1,0,1,1,0,1,1,0]
+        },
+        {
+          id: 'et12', title: 'AZEG (አዝግ)', artist: 'Lij Abe', style: 'Ethio Drill', bpm: 142, key: 'E minor',
+          gradient: 'from-amber-600/35 via-zinc-900 to-zinc-950', accent: 'text-amber-300',
+          externalUrl: 'https://www.youtube.com/results?search_query=Lij+Abe+AZEG',
+          bassNotes: [82.41, 82.41, 98.00, 73.42], chordNotes: [329.63, 392.00, 493.88], hatPattern: [1,1,0,1,0,1,1,0,1,0,1,1,0,1,0,1]
+        },
+        {
+          id: 'et13', title: 'Wagawen [Janmeda Hood]', artist: 'M.O.B', style: 'Ethio Drill', bpm: 140, key: 'D minor',
+          gradient: 'from-indigo-600/35 via-zinc-900 to-rose-950/30', accent: 'text-indigo-300',
+          externalUrl: 'https://www.youtube.com/results?search_query=MOB+Wagawen+Janmeda+Hood',
+          bassNotes: [73.42, 73.42, 87.31, 65.41], chordNotes: [293.66, 349.23, 440.0], hatPattern: [1,0,1,0,1,0,1,1,1,0,1,0,1,1,0,1]
+        },
+        {
+          id: 'et14', title: 'Real Gaza Man [Fernsay Gaza Hood]', artist: 'Antoni x Rama', style: 'Ethio Drill', bpm: 143, key: 'G minor',
+          gradient: 'from-emerald-600/35 via-zinc-900 to-zinc-950', accent: 'text-emerald-300',
+          externalUrl: 'https://www.youtube.com/results?search_query=Antoni+Rama+Real+Gaza+Man+Ethiopian+Drill',
+          bassNotes: [49.00, 49.00, 58.27, 55.00], chordNotes: [196.00, 233.08, 293.66], hatPattern: [1,0,1,1,0,1,1,1,0,1,0,1,1,0,1,0]
+        },
+        {
+          id: 'et15', title: 'Zereya (ዝርያ)', artist: 'Vibi Lee Fonka', style: 'Ethio Drill', bpm: 141, key: 'F minor',
+          gradient: 'from-pink-600/35 via-zinc-900 to-zinc-950', accent: 'text-pink-300',
+          externalUrl: 'https://www.youtube.com/results?search_query=Vibi+Lee+Fonka+Zereya',
+          bassNotes: [87.31, 87.31, 103.83, 82.41], chordNotes: [349.23, 415.30, 523.25], hatPattern: [1,1,0,1,1,0,1,1,0,1,0,1,1,0,1,1]
+        },
+        {
+          id: 'et16', ytId: 'z521ZIRGago', title: 'Mafia', artist: 'Star Nati x Lij Bre', style: 'Ethio Drill', bpm: 142, key: 'A minor',
+          gradient: 'from-rose-600/35 via-zinc-900 to-zinc-950', accent: 'text-rose-300',
+          externalUrl: 'https://www.youtube.com/watch?v=z521ZIRGago',
+          bassNotes: [55.00, 55.00, 65.41, 61.74], chordNotes: [220.00, 261.63, 329.63], hatPattern: [1,0,1,1,0,1,0,1,1,0,1,1,0,1,1,0]
+        },
+        {
+          id: 'et17', ytId: 'KqNhdlAcYoQ', title: 'BIRR', artist: 'Haile Believer feat. SuraCo', style: 'Ethio Drill', bpm: 144, key: 'C minor',
+          gradient: 'from-amber-600/35 via-emerald-950/30 to-zinc-950', accent: 'text-amber-300',
+          externalUrl: 'https://www.youtube.com/watch?v=KqNhdlAcYoQ',
+          bassNotes: [65.41, 65.41, 77.78, 73.42], chordNotes: [261.63, 311.13, 392.0], hatPattern: [1,1,1,0,1,0,1,1,1,0,1,1,0,1,0,1]
+        },
+        {
+          id: 'et18', title: 'Man Abatu Nw (ማን አባቱ ነው)', artist: 'The Dagm', style: 'Ethio Drill', bpm: 140, key: 'B minor',
+          gradient: 'from-cyan-600/35 via-zinc-900 to-rose-950/30', accent: 'text-cyan-300',
+          externalUrl: 'https://www.youtube.com/results?search_query=The+Dagm+Man+Abatu+Nw',
+          bassNotes: [61.74, 61.74, 73.42, 65.41], chordNotes: [246.94, 293.66, 369.99], hatPattern: [1,0,1,1,0,1,1,0,1,0,1,0,1,1,0,1]
+        },
+        {
+          id: 'et19', title: 'BOUNCE (ባውንስ - Mekelle Drill)', artist: 'Navi Smoke', style: 'Ethio Drill', bpm: 145, key: 'D minor',
+          gradient: 'from-emerald-600/35 via-amber-950/20 to-zinc-950', accent: 'text-emerald-300',
+          externalUrl: 'https://www.youtube.com/results?search_query=Navi+Smoke+BOUNCE+Mekelle+Drill',
+          bassNotes: [73.42, 73.42, 87.31, 65.41], chordNotes: [293.66, 349.23, 440.0], hatPattern: [1,0,1,1,1,0,1,0,1,1,0,1,1,0,1,1]
+        },
+        {
+          id: 'et20', title: 'አልሸባብ (Ethiopian Drill)', artist: 'Lil PPCS', style: 'Ethio Drill', bpm: 143, key: 'F minor',
+          gradient: 'from-rose-600/35 via-zinc-900 to-emerald-950/30', accent: 'text-rose-300',
+          externalUrl: 'https://www.youtube.com/results?search_query=Lil+PPCS+Ethiopian+drill+music',
+          bassNotes: [87.31, 87.31, 103.83, 82.41], chordNotes: [349.23, 415.30, 523.25], hatPattern: [1,0,1,1,0,1,1,0,1,0,1,1,0,1,0,1]
+        },
+        // --- Global Drill Beats ---
+        {
+          id: 't1', title: 'London Fog 808', artist: 'DrillVault Engine', style: 'UK Drill', bpm: 142, key: 'C minor',
+          gradient: 'from-rose-600/30 via-zinc-900 to-zinc-950', accent: 'text-rose-400',
+          bassNotes: [65.41, 65.41, 77.78, 73.42], chordNotes: [261.63, 311.13, 392.0], hatPattern: [1,0,1,1,0,1,1,0,1,0,1,1,0,1,0,1]
+        },
+        {
+          id: 't2', title: 'Addis Midnight Slide', artist: 'Ethio-Drill Lab', style: 'Afro Drill', bpm: 140, key: 'D minor',
+          gradient: 'from-emerald-600/30 via-zinc-900 to-zinc-950', accent: 'text-emerald-400',
+          bassNotes: [73.42, 73.42, 87.31, 65.41], chordNotes: [293.66, 349.23, 440.0], hatPattern: [1,1,0,1,1,0,1,1,0,1,1,0,1,0,1,1]
+        },
+        {
+          id: 't3', title: 'Bronx Siren Pressure', artist: 'DrillVault Engine', style: 'NY Drill', bpm: 145, key: 'F minor',
+          gradient: 'from-amber-600/30 via-zinc-900 to-zinc-950', accent: 'text-amber-400',
+          bassNotes: [87.31, 87.31, 103.83, 82.41], chordNotes: [349.23, 415.30, 523.25], hatPattern: [1,0,1,1,1,0,1,0,1,0,1,1,0,1,1,0]
+        },
+        {
+          id: 't4', title: 'Southside Concrete', artist: 'DrillVault Engine', style: 'Chicago Drill', bpm: 134, key: 'E minor',
+          gradient: 'from-indigo-600/30 via-zinc-900 to-zinc-950', accent: 'text-indigo-400',
+          bassNotes: [82.41, 82.41, 98.00, 73.42], chordNotes: [329.63, 392.00, 493.88], hatPattern: [1,0,1,0,1,0,1,1,1,0,1,0,1,1,0,1]
+        },
+        {
+          id: 't5', title: 'Bole Night Rider', artist: 'Ethio-Drill Lab', style: 'Afro Drill', bpm: 138, key: 'A minor',
+          gradient: 'from-cyan-600/30 via-zinc-900 to-zinc-950', accent: 'text-cyan-400',
+          bassNotes: [55.00, 55.00, 65.41, 61.74], chordNotes: [220.00, 261.63, 329.63], hatPattern: [1,1,0,1,0,1,1,0,1,0,1,1,0,1,0,1]
+        },
+        {
+          id: 't6', title: 'East End Ghost Piano', artist: 'DrillVault Engine', style: 'UK Drill', bpm: 144, key: 'G minor',
+          gradient: 'from-purple-600/30 via-zinc-900 to-zinc-950', accent: 'text-purple-400',
+          bassNotes: [49.00, 49.00, 58.27, 55.00], chordNotes: [196.00, 233.08, 293.66], hatPattern: [1,0,1,1,0,1,0,1,1,0,1,1,0,1,1,0]
+        },
+        {
+          id: 't7', title: 'Harlem Velvet 808', artist: 'DrillVault Engine', style: 'NY Drill', bpm: 146, key: 'C# minor',
+          gradient: 'from-pink-600/30 via-zinc-900 to-zinc-950', accent: 'text-pink-400',
+          bassNotes: [69.30, 69.30, 82.41, 77.78], chordNotes: [277.18, 329.63, 415.30], hatPattern: [1,1,1,0,1,0,1,1,1,0,1,1,0,1,0,1]
+        },
+        {
+          id: 't8', title: 'Chi-Town Midnight Bell', artist: 'DrillVault Engine', style: 'Chicago Drill', bpm: 132, key: 'B minor',
+          gradient: 'from-red-600/30 via-zinc-900 to-zinc-950', accent: 'text-red-400',
+          bassNotes: [61.74, 61.74, 73.42, 65.41], chordNotes: [246.94, 293.66, 369.99], hatPattern: [1,0,1,0,1,1,0,1,1,0,1,0,1,0,1,1]
+        },
+        {
+          id: 't9', title: 'Lagos To London Slide', artist: 'Afro-UK Collective', style: 'Afro Drill', bpm: 141, key: 'F# minor',
+          gradient: 'from-teal-600/30 via-zinc-900 to-zinc-950', accent: 'text-teal-400',
+          bassNotes: [46.25, 46.25, 55.00, 51.91], chordNotes: [185.00, 220.00, 277.18], hatPattern: [1,0,1,1,0,1,1,1,0,1,0,1,1,0,1,0]
+        }
+      ];
+
+      let state = {
+        lang: 'am',
+        filter: 'All',
+        favorites: [],
+        tracks: [...DEFAULT_TRACKS],
+        currentTrackId: null,
+        isPlaying: false,
+        bpm: 142,
+        volume: 0.8,
+        bassBoost: false
+      };
+
+      // Web Audio Drill Synthesizer
+      let audioCtx = null;
+      let masterGain = null;
+      let bassFilter = null;
+      let stepTimer = null;
+      let stepIndex = 0;
+
+      function t(k) {
+        return (I18N[state.lang] && I18N[state.lang][k]) || I18N.en[k] || k;
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function showToast(msg) {
+        const c = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        el.className = 'pointer-events-auto px-4 py-2.5 rounded-xl bg-rose-600 border border-rose-400/40 text-white text-xs sm:text-sm font-medium shadow-lg animate-in';
+        el.textContent = msg;
+        c.appendChild(el);
+        setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 2500);
+      }
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = state.volume;
+          bassFilter = audioCtx.createBiquadFilter();
+          bassFilter.type = 'lowshelf';
+          bassFilter.frequency.value = 110;
+          bassFilter.gain.value = state.bassBoost ? 9 : 0;
+          bassFilter.connect(masterGain);
+          masterGain.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      }
+
+      function triggerKick(time) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.frequency.setValueAtTime(145, time);
+        osc.frequency.exponentialRampToValueAtTime(42, time + 0.14);
+        gain.gain.setValueAtTime(0.9, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.22);
+        osc.connect(gain); gain.connect(bassFilter);
+        osc.start(time); osc.stop(time + 0.23);
+      }
+
+      function trigger808Slide(time, freq, slideTo) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, time);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, time + 0.28);
+        gain.gain.setValueAtTime(0.55, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.55);
+        osc.connect(gain); gain.connect(bassFilter);
+        osc.start(time); osc.stop(time + 0.56);
+      }
+
+      function triggerSnare(time) {
+        const bufferSize = audioCtx.sampleRate * 0.12;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.value = 1200;
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.35, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.12);
+        noise.connect(filter); filter.connect(gain); gain.connect(masterGain);
+        noise.start(time);
+      }
+
+      function triggerHat(time) {
+        const bufferSize = audioCtx.sampleRate * 0.04;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.value = 6500;
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.12, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.04);
+        noise.connect(filter); filter.connect(gain); gain.connect(masterGain);
+        noise.start(time);
+      }
+
+      function triggerDarkChord(time, notes) {
+        notes.forEach(freq => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, time);
+          gain.gain.setValueAtTime(0.08, time);
+          gain.gain.exponentialRampToValueAtTime(0.001, time + 0.9);
+          osc.connect(gain); gain.connect(masterGain);
+          osc.start(time); osc.stop(time + 0.92);
+        });
+      }
+
+      function stopAllPlayback() {
+        if (stepTimer) { clearInterval(stepTimer); stepTimer = null; }
+        const audio = document.getElementById('local-audio');
+        audio.pause();
+        state.isPlaying = false;
+        updatePlayerUI();
+      }
+
+      function startSynthBeat(track) {
+        ensureAudio();
+        stepIndex = 0;
+        const tickMs = (60 / state.bpm / 4) * 1000;
+        stepTimer = setInterval(() => {
+          const now = audioCtx.currentTime;
+          const barStep = stepIndex % 16;
+          const barNum = Math.floor(stepIndex / 16) % 4;
+          const bassFreq = (track.bassNotes && track.bassNotes[barNum]) || 65.41;
+
+          // Classic Drill kick placement (syncopated!)
+          if (barStep === 0 || barStep === 6 || barStep === 10 || (barNum % 2 === 1 && barStep === 14)) {
+            triggerKick(now);
+            trigger808Slide(now, bassFreq, barStep === 14 ? bassFreq * 1.5 : null);
+          }
+          // Signature UK/NY Drill snare on beat 3 (step 8) + counter-snare on step 15
+          if (barStep === 8 || (barNum === 3 && barStep === 14)) {
+            triggerSnare(now);
+          }
+          // Hi-hats
+          const hats = track.hatPattern || [1,0,1,1,0,1,1,0,1,0,1,1,0,1,0,1];
+          if (hats[barStep]) triggerHat(now);
+          // Dark piano chord on step 0
+          if (barStep === 0 && track.chordNotes) {
+            triggerDarkChord(now, track.chordNotes);
+          }
+          stepIndex++;
+        }, tickMs);
+      }
+
+      function playTrack(trackId) {
+        const track = state.tracks.find(x => x.id === trackId);
+        if (!track) return;
+
+        // Toggle pause if same track
+        if (state.currentTrackId === trackId && state.isPlaying) {
+          stopAllPlayback();
+          return;
+        }
+
+        stopAllPlayback();
+        state.currentTrackId = trackId;
+        state.bpm = track.bpm || state.bpm;
+        document.getElementById('bpm-slider').value = state.bpm;
+        document.getElementById('bpm-label').textContent = state.bpm;
+        document.getElementById('hero-bpm-val').textContent = state.bpm;
+
+        if (track.audioUrl) {
+          const audio = document.getElementById('local-audio');
+          audio.src = track.audioUrl;
+          audio.volume = state.volume;
+          audio.play().catch(() => {});
+        } else {
+          startSynthBeat(track);
+        }
+
+        state.isPlaying = true;
+        updatePlayerUI();
+        renderGrid();
+      }
+
+      function updatePlayerUI() {
+        const track = state.tracks.find(x => x.id === state.currentTrackId);
+        document.getElementById('now-title').textContent = track ? track.title : 'Select a Drill Track';
+        document.getElementById('now-meta').textContent = track ? `${track.artist} • ${track.style} • ${state.bpm} BPM` : '—';
+        document.getElementById('eq-visual').classList.toggle('playing', state.isPlaying);
+        const icon = document.getElementById('play-pause-icon');
+        icon.setAttribute('data-lucide', state.isPlaying ? 'pause' : 'play');
+        icon.classList.toggle('ml-0.5', !state.isPlaying);
+        lucide.createIcons();
+      }
+
+      function applyLanguage() {
+        document.documentElement.lang = state.lang;
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const k = el.dataset.i18n;
+          if (I18N[state.lang][k]) el.textContent = I18N[state.lang][k];
+        });
+        document.getElementById('search-input').placeholder = t('searchPlaceholder');
+        document.getElementById('lang-toggle').textContent = state.lang === 'am' ? 'EN' : 'አማ';
+        document.getElementById('bass-boost-btn').querySelector('span').textContent = state.bassBoost ? t('bassBoostOn') : t('bassBoostOff');
+        renderGrid();
+      }
+
+      function renderGrid() {
+        const grid = document.getElementById('track-grid');
+        const q = (document.getElementById('search-input').value || '').toLowerCase().trim();
+        const filtered = state.tracks.filter(tr => {
+          if (state.filter === 'Favorites' && !state.favorites.includes(tr.id)) return false;
+          if (state.filter !== 'All' && state.filter !== 'Favorites' && tr.style !== state.filter) return false;
+          if (q && !(tr.title.toLowerCase().includes(q) || tr.artist.toLowerCase().includes(q) || tr.style.toLowerCase().includes(q))) return false;
+          return true;
+        });
+
+        grid.innerHTML = '';
+        filtered.forEach(tr => {
+          const isCurrent = tr.id === state.currentTrackId && state.isPlaying;
+          const isFav = state.favorites.includes(tr.id);
+          const card = document.createElement('div');
+          card.className = `rounded-2xl border ${isCurrent ? 'border-rose-500 shadow-lg shadow-rose-950/40' : 'border-zinc-800 hover:border-rose-500/40'} bg-gradient-to-br ${tr.gradient || 'from-zinc-800 via-zinc-900 to-zinc-950'} p-4 flex flex-col gap-3 transition-all animate-in`;
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-zinc-950/70 ${tr.accent || 'text-rose-400'} border border-white/10 mb-2">${escapeHtml(tr.style)}</span>
+                <h3 class="font-bold text-base text-white leading-tight">${escapeHtml(tr.title)}</h3>
+                <p class="text-xs text-zinc-400 mt-0.5">${escapeHtml(tr.artist)} • ${tr.bpm} BPM${tr.key ? ' • ' + escapeHtml(tr.key) : ''}</p>
+              </div>
+              <button type="button" data-fav-id="${tr.id}" class="p-1.5 rounded-lg hover:bg-white/10 shrink-0 ${isFav ? 'text-rose-500' : 'text-zinc-500'}" aria-label="Favorite">
+                <i data-lucide="heart" class="w-4 h-4 ${isFav ? 'fill-rose-500' : ''}"></i>
+              </button>
+            </div>
+
+            <div class="mt-auto pt-2 flex items-center gap-2">
+              ${tr.ytId ? `
+              <button type="button" data-yt-id="${tr.id}" class="flex-1 px-3 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors">
+                <i data-lucide="play" class="w-3.5 h-3.5 fill-white"></i>
+                YouTube
+              </button>
+              <button type="button" data-play-id="${tr.id}" class="px-2.5 py-2 rounded-xl ${isCurrent ? 'bg-white text-zinc-950' : 'bg-zinc-900 hover:bg-zinc-800 text-rose-300 border border-zinc-700'} text-xs font-bold flex items-center gap-1 transition-colors" title="808 Beat">
+                <i data-lucide="${isCurrent ? 'pause' : 'disc-3'}" class="w-3.5 h-3.5"></i>
+              </button>
+              ` : `
+              <button type="button" data-play-id="${tr.id}" class="flex-1 px-3 py-2 rounded-xl ${isCurrent ? 'bg-white text-zinc-950' : 'bg-rose-600 hover:bg-rose-500 text-white'} text-xs font-bold flex items-center justify-center gap-1.5 transition-colors">
+                <i data-lucide="${isCurrent ? 'pause' : 'play'}" class="w-3.5 h-3.5 ${isCurrent ? 'fill-zinc-950' : 'fill-white'}"></i>
+                ${isCurrent ? t('playing') : t('play')}
+              </button>
+              `}
+              ${(!tr.ytId && tr.externalUrl) ? `
+                <a href="${escapeHtml(tr.externalUrl)}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-700 hover:border-zinc-500 text-xs font-semibold text-zinc-200 flex items-center gap-1">
+                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                </a>
+              ` : ''}
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+
+        grid.querySelectorAll('[data-yt-id]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const tr = state.tracks.find(x => x.id === btn.dataset.ytId);
+            if (!tr || !tr.ytId) return;
+            stopAllPlayback();
+            document.getElementById('yt-modal-title').textContent = tr.title;
+            document.getElementById('yt-modal-meta').textContent = `${tr.artist} • ${tr.style}`;
+            document.getElementById('yt-modal-ext').href = tr.externalUrl || `https://www.youtube.com/watch?v=${tr.ytId}`;
+            document.getElementById('yt-iframe').src = `https://www.youtube.com/embed/${tr.ytId}?autoplay=1&rel=0`;
+            const m = document.getElementById('yt-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            lucide.createIcons();
+          });
+        });
+
+        grid.querySelectorAll('[data-play-id]').forEach(btn => {
+          btn.addEventListener('click', () => playTrack(btn.dataset.playId));
+        });
+        grid.querySelectorAll('[data-fav-id]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.favId;
+            if (state.favorites.includes(id)) {
+              state.favorites = state.favorites.filter(x => x !== id);
+            } else {
+              state.favorites.push(id);
+            }
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ lang: state.lang, favorites: state.favorites })); } catch (e) {}
+            renderGrid();
+          });
+        });
+
+        lucide.createIcons();
+      }
+
+      function init() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+          if (saved.lang) state.lang = saved.lang;
+          if (Array.isArray(saved.favorites)) state.favorites = saved.favorites;
+        } catch (e) {}
+
+        applyLanguage();
+
+        document.getElementById('lang-toggle').addEventListener('click', () => {
+          state.lang = state.lang === 'am' ? 'en' : 'am';
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ lang: state.lang, favorites: state.favorites })); } catch (e) {}
+          applyLanguage();
+        });
+
+        document.getElementById('hero-play-btn').addEventListener('click', () => {
+          playTrack(state.currentTrackId || state.tracks[0].id);
+        });
+        document.getElementById('play-pause-btn').addEventListener('click', () => {
+          if (!state.currentTrackId) playTrack(state.tracks[0].id);
+          else playTrack(state.currentTrackId);
+        });
+        document.getElementById('next-btn').addEventListener('click', () => {
+          const idx = state.tracks.findIndex(x => x.id === state.currentTrackId);
+          const next = state.tracks[(idx + 1) % state.tracks.length];
+          playTrack(next.id);
+        });
+        document.getElementById('prev-btn').addEventListener('click', () => {
+          const idx = state.tracks.findIndex(x => x.id === state.currentTrackId);
+          const prev = state.tracks[(idx - 1 + state.tracks.length) % state.tracks.length];
+          playTrack(prev.id);
+        });
+
+        document.getElementById('bpm-slider').addEventListener('input', (e) => {
+          state.bpm = Number(e.target.value);
+          document.getElementById('bpm-label').textContent = state.bpm;
+          document.getElementById('hero-bpm-val').textContent = state.bpm;
+          if (state.isPlaying && state.currentTrackId) {
+            const tr = state.tracks.find(x => x.id === state.currentTrackId);
+            if (tr && !tr.audioUrl) {
+              clearInterval(stepTimer);
+              startSynthBeat(tr);
+            }
+          }
+          updatePlayerUI();
+        });
+
+        document.getElementById('vol-slider').addEventListener('input', (e) => {
+          state.volume = Number(e.target.value) / 100;
+          if (masterGain) masterGain.gain.value = state.volume;
+          document.getElementById('local-audio').volume = state.volume;
+        });
+
+        document.getElementById('bass-boost-btn').addEventListener('click', () => {
+          state.bassBoost = !state.bassBoost;
+          if (bassFilter) bassFilter.gain.value = state.bassBoost ? 9 : 0;
+          const btn = document.getElementById('bass-boost-btn');
+          btn.classList.toggle('border-rose-500', state.bassBoost);
+          btn.classList.toggle('bg-rose-500/15', state.bassBoost);
+          btn.classList.toggle('text-rose-300', state.bassBoost);
+          btn.querySelector('span').textContent = state.bassBoost ? t('bassBoostOn') : t('bassBoostOff');
+        });
+
+        document.getElementById('search-input').addEventListener('input', renderGrid);
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.filter = btn.dataset.filter;
+            document.querySelectorAll('.filter-btn').forEach(b => {
+              const active = b.dataset.filter === state.filter;
+              b.className = active
+                ? 'filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-600 text-white'
+                : 'filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 text-zinc-400 border border-zinc-800 hover:border-rose-500/40';
+            });
+            renderGrid();
+          });
+        });
+
+        // Add modal
+        const modal = document.getElementById('add-modal');
+        const closeAdd = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); };
+        document.getElementById('open-add-btn').addEventListener('click', () => {
+          document.getElementById('add-form').reset();
+          modal.classList.remove('hidden'); modal.classList.add('flex');
+        });
+        document.getElementById('close-add-btn').addEventListener('click', closeAdd);
+        document.getElementById('cancel-add-btn').addEventListener('click', closeAdd);
+
+        document.getElementById('add-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const title = document.getElementById('add-title').value.trim();
+          const artist = document.getElementById('add-artist').value.trim() || 'Custom Producer';
+          const style = document.getElementById('add-style').value;
+          const fileInput = document.getElementById('add-file');
+          const file = fileInput.files && fileInput.files[0];
+          const url = document.getElementById('add-url').value.trim();
+
+          const newTrack = {
+            id: 'cust-' + Date.now(),
+            title, artist, style,
+            bpm: style === 'Chicago Drill' ? 134 : 142,
+            key: 'C minor',
+            gradient: 'from-rose-500/30 via-zinc-900 to-zinc-950',
+            accent: 'text-rose-400',
+            audioUrl: file ? URL.createObjectURL(file) : null,
+            externalUrl: url || null,
+            bassNotes: [65.41, 65.41, 77.78, 73.42],
+            chordNotes: [261.63, 311.13, 392.0],
+            hatPattern: [1,0,1,1,0,1,1,0,1,0,1,1,0,1,0,1]
+          };
+          state.tracks.unshift(newTrack);
+          closeAdd();
+          renderGrid();
+          showToast(t('toastAdded'));
+        });
+
+        document.getElementById('close-yt-btn').addEventListener('click', () => {
+          document.getElementById('yt-iframe').src = '';
+          const m = document.getElementById('yt-modal');
+          m.classList.add('hidden');
+          m.classList.remove('flex');
+        });
+
+        lucide.createIcons();
+      }
+
+      document.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
